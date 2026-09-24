@@ -172,8 +172,10 @@ else:
 
 if sys.version_info >= (3, 16):
     ast_Coalesce = ast3.Coalesce
+    ast_BoolAssign = ast3.BoolAssign
 else:
     ast_Coalesce = Any
+    ast_BoolAssign = Any
 
 N = TypeVar("N", bound=Node)
 
@@ -554,6 +556,7 @@ class ASTConverter:
         ast3.BitXor: "^",
         ast3.BitAnd: "&",
         ast3.FloorDiv: "//",
+        ast_Coalesce: "??",
     }
 
     def from_operator(self, op: ast3.operator) -> str:
@@ -1293,6 +1296,13 @@ class ASTConverter:
 
     # AugAssign(expr target, operator op, expr value)
     def visit_AugAssign(self, n: ast3.AugAssign) -> OperatorAssignmentStmt:
+        s = OperatorAssignmentStmt(
+            self.from_operator(n.op), self.visit(n.target), self.visit(n.value)
+        )
+        return self.set_line(s, n)
+
+    # BoolAssign(expr target, operator op, expr value)
+    def visit_BoolAssign(self, n: ast_BoolAssign) -> OperatorAssignmentStmt:
         s = OperatorAssignmentStmt(
             self.from_operator(n.op), self.visit(n.target), self.visit(n.value)
         )
