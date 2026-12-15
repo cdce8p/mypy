@@ -398,7 +398,10 @@ def test_construct_from_bytes() -> None:
 
     memoryview_ = eval('memoryview')
     view_2d = memoryview_(bytearray(b'\x01\x02\x03\x04')).cast('B', shape=(2, 2))
-    with assertRaises(NotImplementedError):
+
+    # gh-58338: Support multi-dimensional slicing in memoryview (GH-153661)
+    # https://github.com/python/cpython/pull/153661
+    with assertRaises(TypeError):
         vec_u8_from_any(view_2d)
 
 def test_construct_from_array_type_mismatch() -> None:
