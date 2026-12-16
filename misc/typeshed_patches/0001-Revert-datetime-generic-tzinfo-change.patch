@@ -1,26 +1,26 @@
-From cecd8a28f320ae88ea25387ed3d23c8b3b189486 Mon Sep 17 00:00:00 2001
+From a43f44b41f354510010371cfdbbc9b382a97f7ad Mon Sep 17 00:00:00 2001
 From: Marc Mueller <30130371+cdce8p@users.noreply.github.com>
 Date: Thu, 5 Nov 2026 13:08:55 +0100
 Subject: [PATCH] Revert datetime generic tzinfo change
 
 ---
- mypy/typeshed/stdlib/datetime.pyi | 213 ++++--------------------------
- 1 file changed, 25 insertions(+), 188 deletions(-)
+ mypy/typeshed/stdlib/datetime.pyi | 208 ++++--------------------------
+ 1 file changed, 25 insertions(+), 183 deletions(-)
 
 diff --git a/mypy/typeshed/stdlib/datetime.pyi b/mypy/typeshed/stdlib/datetime.pyi
-index 5272e3850..0a21f72b0 100644
+index 718c471a8..a0ca583b7 100644
 --- a/mypy/typeshed/stdlib/datetime.pyi
 +++ b/mypy/typeshed/stdlib/datetime.pyi
-@@ -1,7 +1,7 @@
- import sys
+@@ -2,7 +2,7 @@ import sys
+ from _typeshed import FloatInt
  from abc import abstractmethod
  from time import struct_time
--from typing import Any, ClassVar, Final, Generic, SupportsIndex, TypeAlias, TypeVar, final, overload, type_check_only
-+from typing import ClassVar, Final, SupportsIndex, TypeAlias, final, overload, type_check_only
+-from typing import Any, ClassVar, Final, Generic, Literal, SupportsIndex, TypeAlias, TypeVar, final, overload, type_check_only
++from typing import ClassVar, Final, Literal, SupportsIndex, TypeAlias, final, overload, type_check_only
  from typing_extensions import CapsuleType, Never, Self, deprecated, disjoint_base
  
  if sys.version_info >= (3, 11):
-@@ -266,28 +266,10 @@ class timedelta:
+@@ -269,28 +269,10 @@ class timedelta:
      def __bool__(self) -> bool: ...
      def __hash__(self) -> int: ...
  
@@ -52,7 +52,7 @@ index 5272e3850..0a21f72b0 100644
      def __new__(
          cls,
          year: SupportsIndex,
-@@ -297,25 +279,10 @@ class datetime(date, Generic[_TzInfoT]):
+@@ -300,25 +282,10 @@ class datetime(date, Generic[_TzInfoT]):
          minute: SupportsIndex = 0,
          second: SupportsIndex = 0,
          microsecond: SupportsIndex = 0,
@@ -80,7 +80,7 @@ index 5272e3850..0a21f72b0 100644
      @property
      def hour(self) -> int: ...
      @property
-@@ -325,64 +292,32 @@ class datetime(date, Generic[_TzInfoT]):
+@@ -328,67 +295,32 @@ class datetime(date, Generic[_TzInfoT]):
      @property
      def microsecond(self) -> int: ...
      @property
@@ -94,61 +94,64 @@ index 5272e3850..0a21f72b0 100644
      if sys.version_info >= (3, 12):
 -        @overload  # type: ignore[override]
 -        @classmethod
--        def fromtimestamp(cls, timestamp: float, tz: None = None) -> datetime[None]: ...
+-        def fromtimestamp(cls, timestamp: FloatInt, tz: None = None) -> datetime[None]: ...
 -        @overload
          @classmethod
--        def fromtimestamp(cls, timestamp: float, tz: _TzInfo) -> datetime[_TzInfo]: ...
+-        def fromtimestamp(cls, timestamp: FloatInt, tz: _TzInfo) -> datetime[_TzInfo]: ...
 -        @overload
 -        @classmethod
--        def fromtimestamp(cls, timestamp: float, tz: _TzInfo | None) -> datetime[_TzInfo] | datetime[None]: ...
+-        def fromtimestamp(cls, timestamp: FloatInt, tz: _TzInfo | None) -> datetime[_TzInfo] | datetime[None]: ...
 -    else:
 -        @overload  # type: ignore[override]
 -        @classmethod
--        def fromtimestamp(cls, timestamp: float, /, tz: None = None) -> datetime[None]: ...
+-        def fromtimestamp(cls, timestamp: FloatInt, /, tz: None = None) -> datetime[None]: ...
 -        @overload
 -        @classmethod
--        def fromtimestamp(cls, timestamp: float, /, tz: _TzInfo) -> datetime[_TzInfo]: ...
+-        def fromtimestamp(cls, timestamp: FloatInt, /, tz: _TzInfo) -> datetime[_TzInfo]: ...
 -        @overload
 -        @classmethod
--        def fromtimestamp(cls, timestamp: float, /, tz: _TzInfo | None) -> datetime[_TzInfo] | datetime[None]: ...
+-        def fromtimestamp(cls, timestamp: FloatInt, /, tz: _TzInfo | None) -> datetime[_TzInfo] | datetime[None]: ...
 -
 -    # fromisoformat returns Self, but we can't specialize "Self"
 -    if sys.version_info >= (3, 15):
 -        @classmethod
 -        def fromisoformat(cls, string: str, /) -> datetime[_TzInfo] | datetime[None]: ...  # type: ignore[override]
-+        def fromtimestamp(cls, timestamp: float, tz: _TzInfo | None = None) -> Self: ...
++        def fromtimestamp(cls, timestamp: FloatInt, tz: _TzInfo | None = None) -> Self: ...
      else:
          @classmethod
 -        def fromisoformat(cls, date_string: str, /) -> datetime[_TzInfo] | datetime[None]: ...  # type: ignore[override]
--
--    @classmethod
--    @deprecated("Use timezone-aware objects to represent datetimes in UTC; e.g. by calling .fromtimestamp(datetime.UTC)")
--    def utcfromtimestamp(cls, t: float, /) -> datetime[None]: ...
--
--    @overload
--    @classmethod
--    def now(cls, tz: None = None) -> datetime[None]: ...
--    @overload
--    @classmethod
--    def now(cls, tz: _TzInfo) -> datetime[_TzInfo]: ...
-+        def fromtimestamp(cls, timestamp: float, /, tz: _TzInfo | None = None) -> Self: ...
++        def fromtimestamp(cls, timestamp: FloatInt, /, tz: _TzInfo | None = None) -> Self: ...
  
      @classmethod
--    def today(cls) -> datetime[None]: ...  # type: ignore[override]
+-    @deprecated("Use timezone-aware objects to represent datetimes in UTC; e.g. by calling .fromtimestamp(datetime.UTC)")
+-    def utcfromtimestamp(cls, t: FloatInt, /) -> datetime[None]: ...
+-
+-    @overload
 +    @deprecated("Use timezone-aware objects to represent datetimes in UTC; e.g. by calling .fromtimestamp(datetime.timezone.utc)")
 +    def utcfromtimestamp(cls, t: float, /) -> Self: ...
+     @classmethod
+-    def now(cls, tz: None = None) -> datetime[None]: ...
+-    @overload
++    def now(cls, tz: _TzInfo | None = None) -> Self: ...
+     @classmethod
+-    def now(cls, tz: _TzInfo) -> datetime[_TzInfo]: ...
+-
+-    @classmethod
+-    def today(cls) -> datetime[None]: ...  # type: ignore[override]
++    @deprecated("Use timezone-aware objects to represent datetimes in UTC; e.g. by calling .now(datetime.timezone.utc)")
++    def utcnow(cls) -> Self: ...
      @classmethod
 -    @deprecated("Use timezone-aware objects to represent datetimes in UTC; e.g. by calling .now(datetime.UTC)")
 -    def utcnow(cls) -> datetime[None]: ...
 -
 -    @overload
-+    def now(cls, tz: _TzInfo | None = None) -> Self: ...
-     @classmethod
--    def combine(cls, date: _Date, time: _Time, tzinfo: None = None) -> datetime[None]: ...
+-    @classmethod
+-    def combine(cls, date: _Date, time: _Time) -> datetime[_TzInfo] | datetime[None]: ...
 -    @overload
-+    @deprecated("Use timezone-aware objects to represent datetimes in UTC; e.g. by calling .now(datetime.timezone.utc)")
-+    def utcnow(cls) -> Self: ...
-     @classmethod
+-    @classmethod
+-    def combine(cls, date: _Date, time: _Time, tzinfo: None) -> datetime[None]: ...
+-    @overload
+-    @classmethod
 -    def combine(cls, date: _Date, time: _Time, tzinfo: _TzInfo) -> datetime[_TzInfo]: ...
 +    def combine(cls, date: _Date, time: _Time, tzinfo: _TzInfo | None = ...) -> Self: ...
 +    if sys.version_info >= (3, 15):
@@ -157,7 +160,7 @@ index 5272e3850..0a21f72b0 100644
  
      def timestamp(self) -> float: ...
      def utctimetuple(self) -> struct_time: ...
-@@ -405,7 +340,6 @@ class datetime(date, Generic[_TzInfoT]):
+@@ -411,7 +343,6 @@ class datetime(date, Generic[_TzInfoT]):
              fold: int = ...,
          ) -> Self: ...
  
@@ -165,7 +168,7 @@ index 5272e3850..0a21f72b0 100644
      def replace(
          self,
          year: SupportsIndex = ...,
-@@ -415,67 +349,11 @@ class datetime(date, Generic[_TzInfoT]):
+@@ -421,67 +352,11 @@ class datetime(date, Generic[_TzInfoT]):
          minute: SupportsIndex = ...,
          second: SupportsIndex = ...,
          microsecond: SupportsIndex = ...,
@@ -232,49 +235,43 @@ index 5272e3850..0a21f72b0 100644
 -
 -    def astimezone(self, tz: _TzInfo | None = None) -> datetime[_TzInfo]: ...
 +    def astimezone(self, tz: _TzInfo | None = None) -> Self: ...
-     def isoformat(self, sep: str = "T", timespec: str = "auto") -> str: ...
- 
-     if sys.version_info >= (3, 15):
-@@ -488,56 +366,15 @@ class datetime(date, Generic[_TzInfoT]):
+     def isoformat(
+         self, sep: str = "T", timespec: Literal["auto", "hours", "minutes", "seconds", "milliseconds", "microseconds"] = "auto"
+     ) -> str: ...
+@@ -496,48 +371,15 @@ class datetime(date, Generic[_TzInfoT]):
      def utcoffset(self) -> timedelta | None: ...
      def tzname(self) -> str | None: ...
      def dst(self) -> timedelta | None: ...
 -
+-    # These operators narrow the operand types accepted by date. A Never fallback
+-    # for mixed awareness would make the result ambiguous for datetime[Any].
 -    @overload  # type: ignore[override]
--    def __le__(  # type: ignore[overload-overlap]
+-    def __le__(
 -        self: datetime[_TzInfo] | datetime[_TzInfo | None], value: datetime[_TzInfo] | datetime[_TzInfo | None], /
--    ) -> bool: ...  # type: ignore[misc]
+-    ) -> bool: ...
 -    @overload
--    def __le__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...  # type: ignore[misc]
--    @overload
--    def __le__(self: datetime[Any], value: datetime[Any], /) -> Never: ...
+-    def __le__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...
 -
 -    @overload  # type: ignore[override]
--    def __lt__(  # type: ignore[overload-overlap]
+-    def __lt__(
 -        self: datetime[_TzInfo] | datetime[_TzInfo | None], value: datetime[_TzInfo] | datetime[_TzInfo | None], /
--    ) -> bool: ...  # type: ignore[misc]
+-    ) -> bool: ...
 -    @overload
--    def __lt__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...  # type: ignore[misc]
--    @overload
--    def __lt__(self: datetime[Any], value: datetime[Any], /) -> Never: ...
+-    def __lt__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...
 -
 -    @overload  # type: ignore[override]
--    def __ge__(  # type: ignore[overload-overlap]
+-    def __ge__(
 -        self: datetime[_TzInfo] | datetime[_TzInfo | None], value: datetime[_TzInfo] | datetime[_TzInfo | None], /
--    ) -> bool: ...  # type: ignore[misc]
+-    ) -> bool: ...
 -    @overload
--    def __ge__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...  # type: ignore[misc]
--    @overload
--    def __ge__(self: datetime[Any], value: datetime[Any], /) -> Never: ...
+-    def __ge__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...
 -
 -    @overload  # type: ignore[override]
--    def __gt__(  # type: ignore[overload-overlap]
+-    def __gt__(
 -        self: datetime[_TzInfo] | datetime[_TzInfo | None], value: datetime[_TzInfo] | datetime[_TzInfo | None], /
--    ) -> bool: ...  # type: ignore[misc]
+-    ) -> bool: ...
 -    @overload
--    def __gt__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...  # type: ignore[misc]
--    @overload
--    def __gt__(self: datetime[Any], value: datetime[Any], /) -> Never: ...
+-    def __gt__(self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /) -> bool: ...
 -
 +    def __le__(self, value: datetime, /) -> bool: ...  # type: ignore[override]
 +    def __lt__(self, value: datetime, /) -> bool: ...  # type: ignore[override]
@@ -284,19 +281,17 @@ index 5272e3850..0a21f72b0 100644
      def __hash__(self) -> int: ...
  
      @overload  # type: ignore[override]
--    def __sub__(  # type: ignore[overload-overlap]
+-    def __sub__(
 -        self: datetime[_TzInfo] | datetime[_TzInfo | None], value: datetime[_TzInfo] | datetime[_TzInfo | None], /
 -    ) -> timedelta: ...
 -    @overload
--    def __sub__(  # type: ignore[overload-overlap]
+-    def __sub__(
 -        self: datetime[None] | datetime[_TzInfo | None], value: datetime[None] | datetime[_TzInfo | None], /
 -    ) -> timedelta: ...
--    @overload
--    def __sub__(self: datetime[Any], value: datetime[Any], /) -> Never: ...
 +    def __sub__(self, value: Self, /) -> timedelta: ...
      @overload
      def __sub__(self, value: timedelta, /) -> Self: ...
  
 -- 
-2.56.0
+2.56.1
 
