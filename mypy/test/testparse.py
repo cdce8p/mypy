@@ -28,6 +28,8 @@ class ParserSuite(DataSuite):
         files.remove("parse-python313.test")
     if sys.version_info < (3, 14):
         files.remove("parse-python314.test")
+    if sys.version_info < (3, 16):
+        files.remove("parse-python316.test")
 
     def run_case(self, testcase: DataDrivenTestCase) -> None:
         test_parser(testcase)
@@ -49,6 +51,8 @@ def test_parser(testcase: DataDrivenTestCase) -> None:
         options.python_version = (3, 13)
     elif testcase.file.endswith("python314.test"):
         options.python_version = (3, 14)
+    elif testcase.file.endswith("python316.test"):
+        options.python_version = (3, 16)
 
     source = "\n".join(testcase.input)
 

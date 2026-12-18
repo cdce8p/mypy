@@ -1,0 +1,11 @@
+[case testNoneCoalescingOperator]
+# mypy: no-native-parser
+# TODO remove flag once ast_serialize / ruff supports '??'
+a ?? b
+[out]
+MypyFile:1(
+  ExpressionStmt:3(
+    OpExpr:3(
+      ??
+      NameExpr(a)
+      NameExpr(b))))
